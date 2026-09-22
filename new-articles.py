@@ -1,3 +1,6 @@
+import argparse
+
+
 def get_ru_header(year, date, issue_number, article_number):
     return f'''+++
 
@@ -26,6 +29,7 @@ tags=[""]
 
 
 '''
+
 
 def get_en_header(year, date, issue_number, article_number):
     return f'''+++
@@ -58,11 +62,14 @@ tags=[""]
 
 '''
 
+
 def get_ru_path(year, issue_number, article_number):
     return f"content/article/{year}/{issue_number:02d}/{article_number:02d}.md"
 
+
 def get_en_path(year, issue_number, article_number):
     return f"content_en/article/{year}/{issue_number:02d}/{article_number:02d}.md"
+
 
 def write_string_to_file(filename, string):
     with open(filename, 'w') as file:
@@ -70,14 +77,29 @@ def write_string_to_file(filename, string):
 
 
 def main():
-    year=2026
-    date=f"{year}-05-18"
-    issue_number=2
+    parser = argparse.ArgumentParser(
+        description="Scaffold article stubs for a new journal issue (RU + EN).")
+    parser.add_argument("--year", type=int, required=True,
+                        help="Issue year, e.g. 2026")
+    parser.add_argument("--issue", type=int, required=True,
+                        help="Issue number, e.g. 3")
+    parser.add_argument("--date", required=True,
+                        help="Date for article front matter, YYYY-MM-DD")
+    parser.add_argument("--count", type=int, required=True,
+                        help="Number of articles (not counting editor column)")
+    parser.add_argument("--editor-column", action="store_true",
+                        help="Also create 00.md editor column stub")
+    args = parser.parse_args()
+
+    year = args.year
+    date = args.date
+    issue_number = args.issue
     # Make folder for the issue
     import os
     os.makedirs(f"content/article/{year}/{issue_number:02d}/", exist_ok=True)
     os.makedirs(f"content_en/article/{year}/{issue_number:02d}/", exist_ok=True)
-    for article in range(0, 17):
+    first_article = 0 if args.editor_column else 1
+    for article in range(first_article, args.count + 1):
         ru_header = get_ru_header(year, date, issue_number, article)
         en_header = get_en_header(year, date, issue_number, article)
         if article == 0:
